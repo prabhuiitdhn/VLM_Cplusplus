@@ -92,11 +92,20 @@ inline Ort::Value make_filled(const Ort::MemoryInfo& mem, ONNXTensorElementDataT
 
 // Pick "<name><variant>.onnx" and fall back to the fp32 file if that variant was not downloaded.
 inline std::filesystem::path resolve_onnx(const std::filesystem::path& dir, const std::string& name, const std::string& variant) {
-    auto p = dir / (name + variant + ".onnx");
-    if (std::filesystem::exists(p)) return p;
-    auto base = dir / (name + ".onnx");
-    if (!std::filesystem::exists(base)) throw std::runtime_error("missing model file: " + base.string());
-    return base;
+    auto pick = [&]() {
+        auto p = dir / (name + variant + ".onnx");
+        if (std::filesystem::exists(p)) return p;
+        auto base = dir / (name + ".onnx");
+        if (!std::filesystem::exists(base))
+            throw std::runtime_error("missing model file: " + base.string() +
+                                     "  (run from the repo folder, or pass --model-dir <folder containing onnx/>)");
+        return base;
+    };
+    auto p = pick();
+    if (std::filesystem::file_size(p) < 4096)  // a Git LFS pointer file instead of the real model
+        throw std::runtime_error(p.string() + " is only " + std::to_string(std::filesystem::file_size(p)) +
+                                 " bytes: the model was not downloaded. Run:  git lfs install  then  git lfs pull");
+    return p;
 }
 
 }  // namespace vlm
