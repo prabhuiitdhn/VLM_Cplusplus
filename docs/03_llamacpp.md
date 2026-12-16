@@ -51,6 +51,17 @@ $G = "models\SmolVLM-256M-Instruct-GGUF"
 Reading it: prefill is dominated by the 12 picture tiles (877 tokens), not by weight precision; quantization shrinks files and RAM; the quantized cache saves memory but on
 a 256M model with a short context it does not speed things up (little cache to read, extra dequantization work).
 
+**Tuning experiment (Q4_K_M, f16 cache, same picture; i7-11850H, 8 cores / 16 threads):**
+
+| `--threads` | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|
+| Prefill | 32.3 s | 19.6 s | 15.9 s | 13.0 s |
+| Decode | 21.6 tok/s | 20.0 tok/s | 13.8 tok/s | 13.3 tok/s |
+
+Prefill is compute-bound and scales with threads; decode on this tiny model is **overhead-bound** (small matrices, many small operators, per-operator thread synchronisation), so more threads make it
+*slower*. Turning flash attention off (`--no-fa`) at 2 threads raised decode from about 15 to 28 tok/s. Even so, ONNX Runtime's 4-bit graph decoded at ~145 tok/s on the same machine with a shorter context,
+so part of the gap is **unexplained** - things to profile next: per-operator time, physical-core pinning, AVX-512/VNNI use in the GCC build, the effect of the 877-token context, and the official prebuilt llama.cpp binary.
+
 ## 5. Trade-offs
 
 * **Pros:** tiny dependency footprint, runs everywhere (CPU first), many quantization types, great for laptops/phones/edge boxes, built-in sampling, grammar, server mode.

@@ -52,7 +52,8 @@ $G = "models\SmolVLM-256M-Instruct-GGUF"
 | `--image <file>` | picture (without it a built-in drawing is used) | built-in drawing |
 | `--prompt "<text>"` | question | `Describe this image in one sentence.` |
 | `--max-new <n>` | tokens to generate | 48 |
-| `--threads <n>` | CPU threads | 4 |
+| `--threads <n>` | CPU threads (for decode on this small model 2-4 is fastest; for prefill use more) | 4 |
+| `--no-fa` | turn flash attention off (needed to be on only for a quantized V-cache) | flash attention on |
 | `--kv-k`, `--kv-v` | KV-cache type: `f16`, `q8_0`, `q4_0` (smaller cache, tiny accuracy loss) | `f16` |
 | `--ngl <n>` | layers on the GPU (only with a GPU build of llama.cpp) | 0 |
 

@@ -6,7 +6,7 @@
 // See llamacpp\README.md for getting the two GGUF model files (download them, or convert the SmolVLM weights yourself).
 //
 //   inference_cpp_03_llamacpp --model <model>.gguf --mmproj <mmproj>.gguf
-//        [--image x.jpg] [--prompt "..."] [--ngl 0] [--threads 4] [--max-new 48] [--kv-k f16|q8_0|q4_0] [--kv-v f16|q8_0|q4_0]
+//        [--image x.jpg] [--prompt "..."] [--ngl 0] [--threads 4] [--max-new 48] [--kv-k f16|q8_0|q4_0] [--kv-v f16|q8_0|q4_0] [--no-fa]
 //
 // llama.cpp's C API moves fast; this follows llama.h + mtmd.h/mtmd-helper.h as of Dec 2026
 // (llama_model_load_from_file, llama_sampler_*, mtmd_tokenize, mtmd_helper_eval_chunks).
@@ -57,7 +57,7 @@ int main(int argc, char** argv) try {
     cp.n_batch = 512;
     cp.n_threads = threads;
     cp.n_threads_batch = threads;
-    cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;  // needed for a quantized V-cache
+    cp.flash_attn_type = args.has("no-fa") ? LLAMA_FLASH_ATTN_TYPE_DISABLED : LLAMA_FLASH_ATTN_TYPE_ENABLED;  // quantized V-cache needs it
     cp.type_k = kv_type(args.get("kv-k", "f16"));
     cp.type_v = kv_type(args.get("kv-v", "f16"));
     llama_context* lctx = llama_init_from_model(model, cp);
