@@ -1,0 +1,10 @@
+build/
+workdir/
+models/
+third_party/onnxruntime/
+*.engine
+*.calib
+*.png
+*.obj
+*.pdb
+*.exe
