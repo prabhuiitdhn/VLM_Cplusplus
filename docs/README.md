@@ -21,6 +21,7 @@ building it. Numbers come from one laptop (CPU, SmolVLM-256M) and show *trends*,
 | File | What it is |
 |---|---|
 | [blockgram.drawio](blockgram.drawio) | 5-page draw.io diagram: end-to-end pipeline, side-by-side comparison of the 9 approaches, quantization + KV-cache map, target edge system (detector -> tracker -> VLM -> agent), repository architecture. Open it in https://app.diagrams.net or the VS Code "Draw.io Integration" extension. |
+| [diagrams/](diagrams/) | the same 5 pages as high-resolution PNG (about 6000 px wide, 3x scale, text stays sharp when zoomed): [1 pipeline](diagrams/1_end_to_end_pipeline.png), [2 comparison](diagrams/2_compare_nine_inference_types.png), [3 quantization + KV-cache](diagrams/3_quantization_and_kv_cache_map.png), [4 target system](diagrams/4_target_edge_system.png), [5 repository](diagrams/5_repository_architecture.png) |
 | [INTERVIEW_QUESTIONS.md](INTERVIEW_QUESTIONS.md) | 45 staff-level questions (5 per inference type); ONNX Runtime, TensorRT and llama.cpp in depth with strong-answer outlines and follow-ups |
 | [JOB_SEARCH.md](JOB_SEARCH.md) | live postings found on 2026-12-17 (staff perception / VLM / inference / forward-deployed) with stated pay, plus gaps and an application checklist |
 

@@ -11,6 +11,7 @@ third_party/llama.cpp/
 *.calib
 *.png
 !input_images/*
+!docs/diagrams/*.png
 *.obj
 *.pdb
 *.exe
