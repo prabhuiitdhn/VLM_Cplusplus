@@ -2,9 +2,14 @@
 
 Pure C++17, no Python at run time. One file per way of running the model, shared code in modules.
 
-## 1. Files to download manually (nothing is fetched by the code)
+## 1. Model files
 
-Put them in `models/SmolVLM-256M-Instruct/` (from the `HuggingFaceTB/SmolVLM-256M-Instruct` page, *Files* tab):
+The files below (fp32 / int8 / q4 ONNX graphs, `model.safetensors`, tokenizer and configs for SmolVLM-256M-Instruct) are already
+in `models/SmolVLM-256M-Instruct/` and stored with **Git LFS** (~2 GB). Install Git LFS (`git lfs install`) before cloning.
+The fp16 / q4f16 / bnb4 / uint8 / quantized ONNX variants are not in the repo (unsupported by the loader or duplicates).
+The code never downloads anything; to use another copy, pass `--model-dir`.
+
+Source of the files (Hugging Face `HuggingFaceTB/SmolVLM-256M-Instruct`, *Files* tab) and what each is needed for:
 
 | File | Needed for |
 |---|---|

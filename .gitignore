@@ -1,10 +1,18 @@
 build/
 workdir/
-models/
 third_party/onnxruntime/
 *.engine
 *.calib
 *.png
+!input_images/*
 *.obj
 *.pdb
 *.exe
+
+# unsupported or duplicate ONNX variants (kept locally, not pushed)
+models/**/onnx/*_fp16.onnx
+models/**/onnx/*_q4f16.onnx
+models/**/onnx/*_bnb4.onnx
+models/**/onnx/*_uint8.onnx
+models/**/onnx/*_quantized.onnx
+models/**/.gitattributes
