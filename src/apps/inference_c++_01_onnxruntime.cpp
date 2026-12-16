@@ -2,7 +2,7 @@
 // The reference implementation: every other file is compared against this one.
 //
 //   inference_cpp_01_onnxruntime --model-dir models/SmolVLM-256M-Instruct [--image x.jpg] [--prompt "..."]
-//        [--variant _int8|_q4] [--cuda] [--threads 4] [--max-new 48] [--runs 3] [--show-prompt]
+//        [--variant _uint8|_q4] [--cuda] [--threads 4] [--max-new 48] [--runs 3] [--show-prompt]
 #include <algorithm>
 #include <cstdio>
 #include <vector>
@@ -54,5 +54,7 @@ int main(int argc, char** argv) try {
     return 0;
 } catch (const std::exception& e) {
     std::fprintf(stderr, "error: %s\n", e.what());
+    if (std::string(e.what()).find("ConvInteger") != std::string::npos)
+        std::fprintf(stderr, "hint: the CPU provider cannot run the *_int8 graphs. Use --variant _uint8 or --variant _q4 instead.\n");
     return 1;
 }

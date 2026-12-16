@@ -13,6 +13,5 @@ third_party/onnxruntime/
 models/**/onnx/*_fp16.onnx
 models/**/onnx/*_q4f16.onnx
 models/**/onnx/*_bnb4.onnx
-models/**/onnx/*_uint8.onnx
 models/**/onnx/*_quantized.onnx
 models/**/.gitattributes
