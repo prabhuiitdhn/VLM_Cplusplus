@@ -343,7 +343,8 @@ The numbered files in `src/apps/`: **01** ONNX Runtime, **02** TensorRT, **03** 
 client, **06** INT8, **07** FP8, **08** 4-bit AWQ/GPTQ, **09** KV-cache.
 
 **One study guide per program** (concepts, where the code is, measured numbers, interview questions and answers): [`docs/`](docs/README.md).
-Also there: [interview question bank](docs/INTERVIEW_QUESTIONS.md) (45 staff-level questions) and [job-search notes](docs/JOB_SEARCH.md).
+Also there: [interview question bank](docs/INTERVIEW_QUESTIONS.md) (45 staff-level questions), [job-search notes](docs/JOB_SEARCH.md) and
+the [block diagrams](docs/blockgram.drawio) (5 pages; open in app.diagrams.net or the VS Code Draw.io extension).
 
 ---
 

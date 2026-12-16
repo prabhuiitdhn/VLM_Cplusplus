@@ -16,10 +16,11 @@ building it. Numbers come from one laptop (CPU, SmolVLM-256M) and show *trends*,
 | [08 INT4: AWQ and GPTQ](08_quant_int4_awq_gptq.md) | 4-bit weight-only quantization and packed formats | built and run |
 | [09 KV-cache](09_kv_cache.md) | cache size maths, GQA, paging, prefix sharing, quantized cache | built and run |
 
-**Career material**
+**Career material and diagrams**
 
 | File | What it is |
 |---|---|
+| [blockgram.drawio](blockgram.drawio) | 5-page draw.io diagram: end-to-end pipeline, side-by-side comparison of the 9 approaches, quantization + KV-cache map, target edge system (detector -> tracker -> VLM -> agent), repository architecture. Open it in https://app.diagrams.net or the VS Code "Draw.io Integration" extension. |
 | [INTERVIEW_QUESTIONS.md](INTERVIEW_QUESTIONS.md) | 45 staff-level questions (5 per inference type); ONNX Runtime, TensorRT and llama.cpp in depth with strong-answer outlines and follow-ups |
 | [JOB_SEARCH.md](JOB_SEARCH.md) | live postings found on 2026-12-17 (staff perception / VLM / inference / forward-deployed) with stated pay, plus gaps and an application checklist |
 
