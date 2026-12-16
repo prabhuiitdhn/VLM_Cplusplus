@@ -25,7 +25,7 @@ into `models/SmolVLM-256M-Instruct-GGUF/`.
 ```
 powershell -ExecutionPolicy Bypass -File setup_third_party.ps1   # once: downloads ONNX Runtime 1.23.2 (CPU) into third_party/
 build.bat                      # MSVC + Ninja -> build\bin\*.exe   (override compiler script with set VCVARS=...)
-build\bin\test_core.exe        # self-tests, no model files needed
+.\build\bin\test_core.exe      # self-tests, no model files needed
 ```
 `third_party/` ships `stb_image*.h` and `httplib.h`; the ONNX Runtime SDK is downloaded by the setup script (it is not in git).
 To use the GPU: put the `onnxruntime-win-x64-gpu` SDK in `third_party/onnxruntime` and pass `--cuda`.
@@ -58,11 +58,21 @@ KV-cache, pipeline, `IVisionEncoder` interface that TensorRT plugs into), `src/q
 
 ## 5. First run checklist
 
-1. `build\bin\inference_cpp_01_onnxruntime.exe --show-prompt` - check the prompt has 64 `<image>` tokens and the decoded tail
+All commands are run from the repo root in PowerShell (note the leading `.\`). `--model-dir` defaults to
+`models\SmolVLM-256M-Instruct`; point it at wherever you downloaded the model:
+
+```
+$M = "D:\innovation\Staff_VLM\SmolVLM-256M-Instruct"
+.\build\bin\inference_cpp_01_onnxruntime.exe --model-dir $M --show-prompt
+.\build\bin\inference_cpp_01_onnxruntime.exe --model-dir $M --image your.jpg
+.\build\bin\inference_cpp_01_onnxruntime.exe --model-dir $M --variant _int8
+```
+
+1. `--show-prompt` - check the prompt has 64 `<image>` tokens and the decoded tail
    ends with `<fake_token_around_image>...<end_of_utterance>\nAssistant:`.
 2. Run it with `--image your.jpg`; compare the text with the HF/transformers output once (greedy decoding should match).
 3. `--variant _int8`, `--variant _q4`: compare TTFT, tok/s, peak RSS and text.
-4. Then 06 -> 07 -> 08 -> 09.
+4. Then 06 -> 07 -> 08 -> 09 (`.\build\bin\inference_cpp_06_quant_int8.exe --model-dir $M`, ...).
 
 Known approximations: the tokenizer treats every non-ASCII code point as a letter (exact for ASCII prompts); the image resize
 mirrors PIL Lanczos but is not bit-identical to it.
