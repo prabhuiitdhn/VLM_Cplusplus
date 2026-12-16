@@ -1,6 +1,12 @@
 build/
+build-llamacpp/
+build-tensorrt/
 workdir/
+*.gguf
+third_party/_trt_check/
 third_party/onnxruntime/
+third_party/w64devkit/
+third_party/llama.cpp/
 *.engine
 *.calib
 *.png

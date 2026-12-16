@@ -1,20 +1,18 @@
 // INFERENCE WAY 3 - llama.cpp (C++ API + libmtmd for the vision tower), GGUF models, quantized weights and quantized KV-cache.
 //
-// 1) Build llama.cpp yourself (CPU shown; add -DGGML_CUDA=ON for NVIDIA - Turing T1200 works, FP8 does not apply):
-//      git clone https://github.com/ggml-org/llama.cpp && cd llama.cpp
-//      cmake -B build -DLLAMA_BUILD_TOOLS=ON && cmake --build build --config Release
-// 2) Put these two files in models/SmolVLM-256M-Instruct-GGUF/ (download manually):
-//      SmolVLM-256M-Instruct-Q8_0.gguf   (or Q4_K_M / f16 ...)  and  mmproj-SmolVLM-256M-Instruct-Q8_0.gguf (vision projector)
-//    Other quantizations: llama-quantize <f16.gguf> <out.gguf> Q4_K_M      (GGUF "k-quants" are llama.cpp's own PTQ)
-// 3) Configure this repo:  build.bat -DLLAMACPP_ROOT=C:/src/llama.cpp -DLLAMACPP_BUILD=C:/src/llama.cpp/build
+// This file is NOT part of the main build. It has its own, independent project in llamacpp/ (own compiler, own build folder):
+//      powershell -ExecutionPolicy Bypass -File llamacpp\setup_llamacpp.ps1     (once: portable GCC + llama.cpp source)
+//      llamacpp\build_llamacpp.bat                                              (builds llama.cpp and this program)
+// See llamacpp\README.md for getting the two GGUF model files (download them, or convert the SmolVLM weights yourself).
 //
-//   inference_cpp_03_llamacpp --model models/.../SmolVLM-256M-Instruct-Q8_0.gguf --mmproj models/.../mmproj-....gguf
+//   inference_cpp_03_llamacpp --model <model>.gguf --mmproj <mmproj>.gguf
 //        [--image x.jpg] [--prompt "..."] [--ngl 0] [--threads 4] [--max-new 48] [--kv-k f16|q8_0|q4_0] [--kv-v f16|q8_0|q4_0]
 //
-// NOTE: only compiled when LLAMACPP_ROOT/LLAMACPP_BUILD are set. llama.cpp's C API moves fast; this follows the current
-// llama.h + mtmd.h/mtmd-helper.h (llama_model_load_from_file, llama_sampler_*, mtmd_tokenize, mtmd_helper_eval_chunks).
+// llama.cpp's C API moves fast; this follows llama.h + mtmd.h/mtmd-helper.h as of Dec 2026
+// (llama_model_load_from_file, llama_sampler_*, mtmd_tokenize, mtmd_helper_eval_chunks).
 // KV-cache quantization of V requires flash attention (enabled below).
 #include <cstdio>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -77,9 +75,15 @@ int main(int argc, char** argv) try {
     auto run_once = [&](bool print) {
         llama_memory_clear(llama_get_memory(lctx), true);
         vlm::Timer total;
-        mtmd_bitmap* bmp = mtmd_helper_bitmap_init_from_file(mctx, image_path.c_str());
+        mtmd_helper_bitmap_wrapper img = mtmd_helper_bitmap_init_from_file(mctx, image_path.c_str(), /*placeholder=*/false,
+                                                                           mtmd_helper_init_opt_default());
+        mtmd_bitmap* bmp = img.bitmap;
         if (!bmp) throw std::runtime_error("cannot read image " + image_path);
-        mtmd_input_text txt{prompt.c_str(), /*add_special=*/true, /*parse_special=*/true};
+        mtmd_input_text txt{};
+        txt.text = prompt.c_str();
+        txt.text_len = prompt.size();
+        txt.add_special = true;
+        txt.parse_special = true;
         mtmd_input_chunks* chunks = mtmd_input_chunks_init();
         const mtmd_bitmap* bitmaps[] = {bmp};
         if (mtmd_tokenize(mctx, chunks, &txt, bitmaps, 1) != 0) throw std::runtime_error("mtmd_tokenize failed");

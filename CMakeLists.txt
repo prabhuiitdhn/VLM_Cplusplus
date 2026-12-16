@@ -13,10 +13,7 @@ endif()
 
 # ---- dependencies (see README.md) -------------------------------------------------------------
 set(ORT_ROOT "${CMAKE_SOURCE_DIR}/third_party/onnxruntime" CACHE PATH "ONNX Runtime C++ SDK folder (include/, lib/)")
-set(TENSORRT_ROOT "" CACHE PATH "TensorRT SDK folder (enables inference_cpp_02_tensorrt)")
-set(CUDA_ROOT "" CACHE PATH "CUDA toolkit folder (needed with TENSORRT_ROOT)")
-set(LLAMACPP_ROOT "" CACHE PATH "llama.cpp source+build folder (enables inference_cpp_03_llamacpp)")
-set(LLAMACPP_BUILD "" CACHE PATH "llama.cpp build folder that holds the libs")
+# TensorRT (02) and llama.cpp (03) are separate projects: see tensorrt/ and llamacpp/.
 
 find_library(ORT_LIB onnxruntime PATHS "${ORT_ROOT}/lib" NO_DEFAULT_PATH REQUIRED)
 
@@ -47,23 +44,6 @@ endfunction()
 
 # ---- one file per inference way ---------------------------------------------------------------
 add_app(inference_cpp_01_onnxruntime "src/apps/inference_c++_01_onnxruntime.cpp" vlmengine)
-
-if(EXISTS "${CMAKE_SOURCE_DIR}/src/apps/inference_c++_02_tensorrt.cpp" AND TENSORRT_ROOT AND CUDA_ROOT)
-  add_app(inference_cpp_02_tensorrt "src/apps/inference_c++_02_tensorrt.cpp" vlmengine)
-  target_include_directories(inference_cpp_02_tensorrt PRIVATE "${TENSORRT_ROOT}/include" "${CUDA_ROOT}/include")
-  file(GLOB TRT_LIBS "${TENSORRT_ROOT}/lib/nvinfer_10.lib" "${TENSORRT_ROOT}/lib/nvonnxparser_10.lib"
-                     "${TENSORRT_ROOT}/lib/nvinfer.lib" "${TENSORRT_ROOT}/lib/nvonnxparser.lib")
-  target_link_libraries(inference_cpp_02_tensorrt PRIVATE ${TRT_LIBS} "${CUDA_ROOT}/lib/x64/cudart.lib")
-endif()
-
-if(EXISTS "${CMAKE_SOURCE_DIR}/src/apps/inference_c++_03_llamacpp.cpp" AND LLAMACPP_ROOT AND LLAMACPP_BUILD)
-  add_executable(inference_cpp_03_llamacpp "src/apps/inference_c++_03_llamacpp.cpp")
-  target_include_directories(inference_cpp_03_llamacpp PRIVATE
-    "${LLAMACPP_ROOT}/include" "${LLAMACPP_ROOT}/ggml/include" "${LLAMACPP_ROOT}/tools/mtmd")
-  target_link_directories(inference_cpp_03_llamacpp PRIVATE "${LLAMACPP_BUILD}/src" "${LLAMACPP_BUILD}/ggml/src"
-                          "${LLAMACPP_BUILD}/tools/mtmd" "${LLAMACPP_BUILD}/bin")
-  target_link_libraries(inference_cpp_03_llamacpp PRIVATE llama mtmd ggml ggml-base ggml-cpu vlmcore)
-endif()
 
 foreach(n 04_vllm_client 05_trtllm_client)
   if(EXISTS "${CMAKE_SOURCE_DIR}/src/apps/inference_c++_${n}.cpp")

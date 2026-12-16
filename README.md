@@ -175,7 +175,9 @@ src/quant/                      INT8 / FP8 / INT4 / safetensors / KV-cache code
 src/client/                     HTTP client for vLLM / TensorRT-LLM servers
 tests/                          self-tests and the mock server
 third_party/                    small header-only libraries (ONNX Runtime is downloaded by Step 2)
-build.bat, setup_third_party.ps1, CMakeLists.txt   build scripts
+llamacpp/                       independent sub-project: llama.cpp build + program 03 (own README)
+tensorrt/                       independent sub-project: TensorRT program 02 (own README)
+build.bat, setup_third_party.ps1, CMakeLists.txt   build scripts of the main project
 ```
 
 Read the code in this order: `src/apps/inference_c++_01_onnxruntime.cpp` -> `src/engine/vlm_pipeline.cpp` (the generate loop) ->
@@ -188,17 +190,17 @@ client, **06** INT8, **07** FP8, **08** 4-bit AWQ/GPTQ, **09** KV-cache.
 
 ## Advanced / optional (not needed for the quick start)
 
-These need extra software and are **not built** unless you ask. Files 02 and 03 were written against the public APIs but have
-not been compiled by the author, so small fixes may be needed.
+Each of these is a **separate sub-project with its own README, scripts and build folder**; they never change the main build.
 
-* **02 TensorRT** (NVIDIA GPU): install the TensorRT and CUDA SDKs, then
-  `.\build.bat -DTENSORRT_ROOT=C:/TensorRT-10.x -DCUDA_ROOT="C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.x"`.
-* **03 llama.cpp**: build llama.cpp yourself, download a SmolVLM GGUF and its `mmproj` file, then
-  `.\build.bat -DLLAMACPP_ROOT=C:/src/llama.cpp -DLLAMACPP_BUILD=C:/src/llama.cpp/build`.
-* **04 / 05**: vLLM runs on Linux/WSL2 (`vllm serve HuggingFaceTB/SmolVLM-256M-Instruct`), TensorRT-LLM needs an Ampere-or-newer
-  GPU on Linux. The C++ clients then call them: `.\build\bin\inference_cpp_04_vllm_client.exe --host 127.0.0.1 --port 8000`.
+| Program | Sub-project | Status |
+|---|---|---|
+| **03 llama.cpp** (GGUF, quantized weights and KV-cache, CPU) | [`llamacpp/`](llamacpp/README.md) - portable GCC + llama.cpp, no Visual Studio needed | built and run on the author's PC |
+| **02 TensorRT** (NVIDIA GPU: FP16/INT8 vision encoder) | [`tensorrt/`](tensorrt/README.md) - needs the TensorRT and CUDA SDKs (free NVIDIA login) | compiles against TensorRT 10.13 headers; not linked or run |
+| **04 / 05 vLLM and TensorRT-LLM clients** | built by the main `build.bat` | clients tested against `mock_openai_server`; real servers run on Linux/WSL2 (vLLM) or Ampere+ GPUs (TensorRT-LLM) |
+
 * **GPU with ONNX Runtime**: replace `third_party\onnxruntime` by the `onnxruntime-win-x64-gpu` SDK, rebuild, add `--cuda`.
 * FP8 and TensorRT-LLM need newer NVIDIA GPUs (Ada/Hopper/Ampere); an older card such as Turing/T1200 can run TensorRT FP16/INT8 only.
+* The vLLM client talks to `vllm serve HuggingFaceTB/SmolVLM-256M-Instruct`: `.\build\bin\inference_cpp_04_vllm_client.exe --host 127.0.0.1 --port 8000`.
 
 ---
 
