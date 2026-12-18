@@ -1,0 +1,18 @@
+model        : onnx/embed_tokens.onnx  (input 'input_ids' int64 [batch_size, sequence_length] -> 'inputs_embeds' float32 [batch_size, sequence_length, 576])
+prompt text  : Describe this image in one sentence.
+sequence len : 82
+
+files:
+prefill/input_ids.bin  int64 [1,82]  656 bytes
+prefill/input_ids_int32.bin  int32 [1,82]  328 bytes
+prefill/input_ids_uint16.bin  uint16 [1,82]  164 bytes
+decode_step/input_ids.bin  int64 [1,1]  8 bytes
+decode_step/input_ids_int32.bin  int32 [1,1]  4 bytes
+decode_step/input_ids_uint16.bin  uint16 [1,1]  2 bytes
+
+ids:
+1 11126 42 49189 49152 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49189 37964 451 2443 281 582 6330 30 49279 198 9519 9531 42
+
+full prompt text:
+<|im_start|>User:<fake_token_around_image><global-img><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><image><fake_token_around_image>Describe this image in one sentence.<end_of_utterance>
+Assistant:

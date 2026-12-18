@@ -44,6 +44,9 @@ endfunction()
 
 # ---- one file per inference way ---------------------------------------------------------------
 add_app(inference_cpp_01_onnxruntime "src/apps/inference_c++_01_onnxruntime.cpp" vlmengine)
+add_app(vision_encoder_inputs_to_bin "src/apps/vision_encoder_inputs_to_bin.cpp" vlmcore)
+add_app(embed_tokens_inputs_to_bin "src/apps/embed_tokens_inputs_to_bin.cpp" vlmcore)
+add_app(decoder_model_merged_inputs_to_bin "src/apps/decoder_model_merged_inputs_to_bin.cpp" vlmengine)
 
 foreach(n 04_vllm_client 05_trtllm_client)
   if(EXISTS "${CMAKE_SOURCE_DIR}/src/apps/inference_c++_${n}.cpp")
