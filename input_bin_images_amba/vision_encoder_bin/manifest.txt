@@ -1,5 +1,5 @@
 model: onnx/vision_encoder.onnx   (output: image_features float32 [1, 64, 576])
-files per picture: <picture>/pixel_values.bin and <picture>/pixel_attention_mask.bin (raw little-endian, no header)
+files per picture: <picture>/pixel_values/0.bin and <picture>/pixel_attention_mask/0.bin (raw little-endian, no header)
 
 pixel_values        float32 [1, 1, 3, 512, 512]  = 3145728 bytes, layout CHW, channel order RGB
 pixel_attention_mask BOOL    [1, 1, 512, 512]  = 262144 bytes, 1 = valid pixel, all 1 (no padding)

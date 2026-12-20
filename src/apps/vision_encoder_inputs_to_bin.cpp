@@ -4,9 +4,10 @@
 //   vision_encoder_inputs_to_bin [--input-dir input_images] [--out-dir input_bin_images_amba/vision_encoder_bin] [--model-dir models/SmolVLM-256M-Instruct]
 //                     [--size 512]      (default: image size, mean and std come from the model's preprocessor_config.json)
 //
-// Output per picture <name>.<ext>, in <out-dir>/<name>/ (files are named after the ONNX inputs, raw little-endian, no header):
-//   pixel_values.bin           float32 [1, 1, 3, size, size]  (C, H, W), RGB
-//   pixel_attention_mask.bin   BOOL (1 byte, 1 = valid) [1, 1, size, size], all ones
+// Output per picture <name>.<ext>, in <out-dir>/<name>/ (raw little-endian, no header). Each input is a FOLDER named after the ONNX
+// input that holds the sample as 0.bin:
+//   pixel_values/0.bin           float32 [1, 1, 3, size, size]  (C, H, W), RGB
+//   pixel_attention_mask/0.bin   BOOL (1 byte, 1 = valid) [1, 1, size, size], all ones
 // Also writes <out-dir>/manifest.txt describing the format.
 #include <algorithm>
 #include <cctype>
@@ -34,7 +35,7 @@ int main(int argc, char** argv) try {
 
     std::ofstream manifest(out_dir / "manifest.txt");
     manifest << "model: onnx/vision_encoder.onnx   (output: image_features float32 [1, 64, 576])\n"
-             << "files per picture: <picture>/pixel_values.bin and <picture>/pixel_attention_mask.bin (raw little-endian, no header)\n\n"
+             << "files per picture: <picture>/pixel_values/0.bin and <picture>/pixel_attention_mask/0.bin (raw little-endian, no header)\n\n"
              << "pixel_values        float32 [1, 1, 3, " << size << ", " << size << "]  = " << sizeof(float) * 3 * size * size << " bytes, layout CHW, channel order RGB\n"
              << "pixel_attention_mask BOOL    [1, 1, " << size << ", " << size << "]  = " << size * size << " bytes, 1 = valid pixel, all 1 (no padding)\n"
              << "preprocessing: Lanczos resize to " << size << "x" << size << ", x/255, (x - mean) / std\n"
@@ -51,15 +52,16 @@ int main(int argc, char** argv) try {
         vlm::ImageU8 img = vlm::load_image(e.path().string());
         vlm::PixelInput px = vlm::preprocess(img, size, cfg.image_mean, cfg.image_std);
         const fs::path pic_dir = out_dir / e.path().stem();
-        fs::create_directories(pic_dir);
-        const fs::path dst = pic_dir / "pixel_values.bin";
+        const fs::path dst = pic_dir / "pixel_values" / "0.bin";
+        fs::create_directories(dst.parent_path());
         std::ofstream f(dst, std::ios::binary);
         f.write(reinterpret_cast<const char*>(px.chw.data()), static_cast<std::streamsize>(px.chw.size() * sizeof(float)));
         if (!f) throw std::runtime_error("cannot write " + dst.string());
 
         // pixel_attention_mask: BOOL (1 byte per element, 1 = valid pixel), all ones because the picture is resized to fill the
         // whole size x size input (no padding) - exactly what OrtVisionEncoder::encode feeds the model.
-        const fs::path mdst = pic_dir / "pixel_attention_mask.bin";
+        const fs::path mdst = pic_dir / "pixel_attention_mask" / "0.bin";
+        fs::create_directories(mdst.parent_path());
         const std::vector<uint8_t> mask(static_cast<size_t>(size) * size, 1);
         std::ofstream mf(mdst, std::ios::binary);
         mf.write(reinterpret_cast<const char*>(mask.data()), static_cast<std::streamsize>(mask.size()));
@@ -67,8 +69,8 @@ int main(int argc, char** argv) try {
 
         float mn = px.chw[0], mx = px.chw[0];
         for (float v : px.chw) { mn = std::min(mn, v); mx = std::max(mx, v); }
-        std::printf("%-14s %4dx%-4d -> %s/%s  [1,1,3,%d,%d] float32, value range [%.3f, %.3f]\n", e.path().filename().string().c_str(), img.w, img.h,
-                    e.path().stem().string().c_str(), dst.filename().string().c_str(), size, size, mn, mx);
+        std::printf("%-14s %4dx%-4d -> %s/pixel_values/0.bin  [1,1,3,%d,%d] float32, value range [%.3f, %.3f]\n", e.path().filename().string().c_str(), img.w, img.h,
+                    e.path().stem().string().c_str(), size, size, mn, mx);
         manifest << e.path().filename().string() << " -> " << e.path().stem().string() << "/  (source " << img.w << "x" << img.h << ", value range [" << mn << ", " << mx << "])\n";
         ++n;
     }

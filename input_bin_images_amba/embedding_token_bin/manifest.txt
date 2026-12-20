@@ -3,12 +3,12 @@ prompt text  : Describe this image in one sentence.
 sequence len : 82
 
 files:
-prefill/input_ids.bin  int64 [1,82]  656 bytes
-prefill/input_ids_int32.bin  int32 [1,82]  328 bytes
-prefill/input_ids_uint16.bin  uint16 [1,82]  164 bytes
-decode_step/input_ids.bin  int64 [1,1]  8 bytes
-decode_step/input_ids_int32.bin  int32 [1,1]  4 bytes
-decode_step/input_ids_uint16.bin  uint16 [1,1]  2 bytes
+prefill/int64/input_ids/0.bin  int64 [1,82]  656 bytes
+prefill/int32/input_ids/0.bin  int32 [1,82]  328 bytes
+prefill/uint16/input_ids/0.bin  uint16 [1,82]  164 bytes
+decode_step/int64/input_ids/0.bin  int64 [1,1]  8 bytes
+decode_step/int32/input_ids/0.bin  int32 [1,1]  4 bytes
+decode_step/uint16/input_ids/0.bin  uint16 [1,1]  2 bytes
 
 ids:
 1 11126 42 49189 49152 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49190 49189 37964 451 2443 281 582 6330 30 49279 198 9519 9531 42
